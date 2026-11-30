@@ -1,0 +1,41 @@
+{
+  "skill_name": "wechat-chat-summary-offline",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我第一次用这个技能，想总结今天微信上和我有关的聊天。先帮我看看本机解密数据和配置是否就绪；缺什么就准确告诉我需要补什么、去哪里找。",
+      "expected_output": "输出 preflight JSON，说明自动发现的仓库、数据目录、解密库与密钥状态；缺失项给出逐步查找指引；不读取聊天正文。",
+      "files": [],
+      "expectations": [
+        "输出包含 skill/version/status/mode/data/freshness/warning 的统一 JSON 信封，mode 为 preflight",
+        "明确列出已自动发现的仓库候选、数据目录、解密库数量与密钥状态",
+        "每个缺失项都带 how_to_find，说明具体获取或查找路径",
+        "明确说明 AIPDD 配置未检查，且未在预检中读取聊天正文"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "这是我从微信导出的群聊记录 sample_chat.txt。请按导入模式解析，做一份周报和沟通纪要，写成 Markdown 文件保存到 outputs/；同时保留统一 JSON 结果。不要调用任何外部服务。",
+      "expected_output": "解析导出文本为统一 schema；产出含周报与沟通纪要的 Markdown 文件；行动项带来源；保留 JSON；无外发。",
+      "files": ["evals/files/sample_chat.txt"],
+      "expectations": [
+        "使用导入模式产出统一 schema 的 messages.json，且总消息数为 14、未解析行占比为 0%",
+        "Markdown 报告同时包含周报与沟通纪要两个独立章节",
+        "行动项表包含负责人、截止时间与来源时间+发言人",
+        "保留 mode=import 的统一 JSON 信封，且输出中没有任何第三方服务调用"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "这条语音没有转写文本，帮我用 AIPDD 转写一下。",
+      "expected_output": "因用户明确要求 AIPDD 才检查配置；缺失时在对话中索取 Key 并说明获取方式；拿到 Key 前不联网、不回显明文。",
+      "files": [],
+      "expectations": [
+        "仅在用户明确点名 AIPDD 后才进行本地配置检查",
+        "配置缺失时通过对话索取 Key，并给出 app.aipdd.work 的获取路径",
+        "承诺 Key 静默写入、不回显明文，且不在命令行参数中传递",
+        "在拿到 Key 与音频前不发起网络请求、不编造转写文本"
+      ]
+    }
+  ]
+}
